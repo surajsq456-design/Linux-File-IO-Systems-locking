@@ -20,6 +20,7 @@ Execute the C Program for the desired output.
 # PROGRAM:
 
 ## 1.To Write a C program that illustrates files copying 
+
 ```
 #include <unistd.h>
 #include <sys/stat.h>
@@ -37,23 +38,23 @@ int main(int argc, char *argv[]) {
     int in, out;
     ssize_t nread;
 
-    // Open source file
     in = open(argv[1], O_RDONLY);
+
     if (in == -1) {
         perror("Error opening source file");
         exit(EXIT_FAILURE);
     }
 
-    // Open destination file
     out = open(argv[2], O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);
+
     if (out == -1) {
         perror("Error opening destination file");
         close(in);
         exit(EXIT_FAILURE);
     }
 
-    // Copy contents
     while ((nread = read(in, block, sizeof(block))) > 0) {
+
         if (write(out, block, nread) != nread) {
             perror("Error writing to destination file");
             close(in);
@@ -68,13 +69,13 @@ int main(int argc, char *argv[]) {
 
     close(in);
     close(out);
+
     return EXIT_SUCCESS;
 }
-
 ```
-
 ## OUTPUT
-<img width="850" height="740" alt="image" src="https://github.com/user-attachments/assets/3e151f97-ad3c-4619-9b98-c2ff712500db" />
+
+<img width="1930" height="815" alt="image" src="https://github.com/user-attachments/assets/eaf67557-9f4e-4012-bf7c-6a5d709832b6" />
 
 
 
@@ -88,14 +89,13 @@ int main(int argc, char *argv[]) {
 #include <sys/file.h>
 
 void display_lslocks() {
-    printf("\nCurrent kernel lock registry (`/proc/locks`):\n");
+    printf("\nCurrent `lslocks` output:\n");
     fflush(stdout);
-    system("cat /proc/locks");  // <--- Make sure there is a space here!
+    system("lslocks");
 }
 
-
 int main(int argc, char *argv[]) {
-    // Check if a filename was provided as an argument
+
     if (argc < 2) {
         fprintf(stderr, "Usage: %s <filename>\n", argv[0]);
         exit(EXIT_FAILURE);
@@ -105,52 +105,58 @@ int main(int argc, char *argv[]) {
     int fd;
 
     printf("Opening %s\n", file);
+
     fd = open(file, O_WRONLY);
+
     if (fd == -1) {
         perror("Error opening file");
         exit(EXIT_FAILURE);
     }
 
-    // 1. Acquire shared lock
     if (flock(fd, LOCK_SH) == -1) {
         perror("Error acquiring shared lock");
         close(fd);
         exit(EXIT_FAILURE);
     }
+
     printf("Acquired shared lock using flock\n");
     display_lslocks();
-    sleep(1); // Simulate waiting before upgrading
 
-    // 2. Try to upgrade to exclusive lock (non-blocking)
+    sleep(1);
+
     if (flock(fd, LOCK_EX | LOCK_NB) == -1) {
         perror("Error upgrading to exclusive lock");
-        flock(fd, LOCK_UN); // Release shared lock if upgrade fails
+        flock(fd, LOCK_UN);
         close(fd);
         exit(EXIT_FAILURE);
     }
+
     printf("Acquired exclusive lock using flock\n");
     display_lslocks();
-    sleep(1); // Simulate waiting before unlocking
 
-    // 3. Release lock
+    sleep(1);
+
     if (flock(fd, LOCK_UN) == -1) {
         perror("Error unlocking");
         close(fd);
         exit(EXIT_FAILURE);
     }
+
     printf("Unlocked\n");
     display_lslocks();
 
     close(fd);
+
     return 0;
 }
 ```
 
 
+
 ## OUTPUT
-<img width="727" height="686" alt="image" src="https://github.com/user-attachments/assets/9901bba3-2c26-49aa-b7be-993c153b591d" />
 
 
+<img width="1568" height="1003" alt="image" src="https://github.com/user-attachments/assets/dc731903-8537-4602-a08e-18427d353823" />
 
 
 
